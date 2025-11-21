@@ -7,6 +7,9 @@ if exists('g:loaded_code_awareness')
 endif
 let g:loaded_code_awareness = 1
 
+" Detect implementation mode
+let s:use_lua = has('nvim')
+
 " Check version requirements
 if has('nvim')
   " Neovim 0.5.0+ required
@@ -32,31 +35,35 @@ else
     echohl None
     finish
   endif
+
+  " Signs required for Vim highlighting
+  if !has('signs')
+    echohl WarningMsg
+    echom 'code-awareness requires +signs support in Vim'
+    echohl None
+    finish
+  endif
 endif
 
-" Define user commands
-if has('nvim')
+" Define user commands based on implementation
+if s:use_lua
+  " Neovim: Use Lua implementation
   command! -nargs=* CodeAwareness lua require('code-awareness.commands').execute(<f-args>)
 else
-  " Vim needs special handling for passing args to Lua
-  command! -nargs=* CodeAwareness call s:ExecuteCommand(<f-args>)
-
-  function! s:ExecuteCommand(...) abort
-    let l:args = a:000
-    if len(l:args) == 0
-      lua require('code-awareness.commands').execute()
-    elseif len(l:args) == 1
-      execute 'lua require("code-awareness.commands").execute("' . l:args[0] . '")'
-    else
-      " Pass multiple args as array
-      let l:args_str = '["' . join(l:args, '","') . '"]'
-      execute 'lua require("code-awareness.commands").execute_array(' . l:args_str . ')'
-    endif
-  endfunction
+  " Vim: Use VimScript implementation
+  command! -nargs=* CodeAwareness call code_awareness#vim_impl#execute_command(<f-args>)
 endif
 
 " Auto-start on VimEnter if configured
+function! s:OnVimEnter() abort
+  if s:use_lua
+    lua require('code-awareness').on_vim_enter()
+  else
+    call code_awareness#vim_impl#on_vim_enter()
+  endif
+endfunction
+
 augroup CodeAwarenessInit
   autocmd!
-  autocmd VimEnter * lua require('code-awareness').on_vim_enter()
+  autocmd VimEnter * call s:OnVimEnter()
 augroup END

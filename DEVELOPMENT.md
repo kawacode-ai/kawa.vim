@@ -4,9 +4,11 @@ This guide covers how to test the plugin locally and publish it for users.
 
 ## Local Testing
 
-### Method 1: Symlink to Neovim Runtime Path (Recommended)
+### Method 1: Symlink to Runtime Path (Recommended)
 
-The easiest way to test during development is to symlink your plugin directory to Neovim's runtime path:
+The easiest way to test during development is to symlink your plugin directory to the editor's runtime path:
+
+#### For Neovim
 
 ```bash
 # For Neovim (recommended)
@@ -23,7 +25,36 @@ Then restart Neovim and test the plugin. Changes to the plugin files will be imm
 rm ~/.local/share/nvim/site/pack/test/start/kawa.vim
 ```
 
-### Method 2: Test Neovim Config
+#### For Vim
+
+```bash
+# Create Vim pack directory if it doesn't exist
+mkdir -p ~/.vim/pack/test/start
+
+# Symlink the plugin
+ln -s /Users/markvasile/Code/CodeAwareness/Odin/kawa.vim ~/.vim/pack/test/start/kawa.vim
+```
+
+Then add configuration to your `~/.vimrc`:
+
+```vim
+lua << EOF
+require('code-awareness').setup({
+  debug = true,  -- Enable debug logging for testing
+})
+EOF
+```
+
+Restart Vim and test the plugin. Changes to the plugin files will be immediately available.
+
+**To remove the symlink:**
+```bash
+rm ~/.vim/pack/test/start/kawa.vim
+```
+
+### Method 2: Test with Minimal Config
+
+#### For Neovim
 
 Create a minimal test Neovim configuration that loads your plugin:
 
@@ -43,6 +74,26 @@ EOF
 
 # Run Neovim with test config
 nvim -u ~/.config/nvim-test/init.lua
+```
+
+#### For Vim
+
+Create a minimal test Vim configuration:
+
+```bash
+# Create a test config file
+cat > ~/.vim-testrc << 'EOF'
+set runtimepath+=/Users/markvasile/Code/CodeAwareness/Odin/kawa.vim
+
+lua << LUA
+require('code-awareness').setup({
+  debug = true,  -- Enable debug logging for testing
+})
+LUA
+EOF
+
+# Run Vim with test config
+vim -u ~/.vim-testrc
 ```
 
 ### Method 3: Using a Plugin Manager in Test Mode
