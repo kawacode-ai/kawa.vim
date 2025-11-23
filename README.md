@@ -13,12 +13,29 @@ Real-time collaboration extension that highlights code intersections between you
 ## Requirements
 
 - **Neovim** 0.5.0 or higher (recommended: 0.8.0+)
-- Support is planned for **Vim** 8.2+ -- currently not working
+- **Vim** 8.2+ with Python3 support (some limitations apply, see below)
 - **Kawa Code** desktop app ([download here](https://code-awareness.com))
+
+### Vim 8.2+ Support
+
+The plugin supports Vim 8.2+ using a **pure VimScript implementation** with the following requirements:
+- Python3 support compiled in (check with `:version` and look for `+python3`)
+- Signs support (check with `:version` and look for `+signs`)
+
+**Architecture**: The plugin automatically detects your editor and uses:
+- **Neovim**: Native Lua implementation with async I/O and extmarks
+- **Vim 8.2+**: Pure VimScript implementation with Python3 sockets and signs
+
+**Implementation differences**:
+- Neovim uses Lua for all logic (faster, more features)
+- Vim uses VimScript for logic and Python3 for socket operations (stable, compatible)
+- Both implementations provide the same core features (highlighting, IPC, commands)
 
 ## Installation
 
-### lazy.nvim
+### For Neovim
+
+#### lazy.nvim
 
 ```lua
 {
@@ -32,7 +49,7 @@ Real-time collaboration extension that highlights code intersections between you
 }
 ```
 
-### packer.nvim
+#### packer.nvim
 
 ```lua
 use {
@@ -43,25 +60,116 @@ use {
 }
 ```
 
-### vim-plug
+#### vim-plug (Neovim)
 
 ```vim
 Plug 'CodeAwareness/kawa.vim'
 
-" In your vimrc:
+" In your init.vim or init.lua:
 lua << EOF
 require('code-awareness').setup()
 EOF
 ```
 
+### For Vim 8.2+
+
+#### Manual Installation (Recommended for Vim)
+
+1. Clone the repository to your Vim pack directory:
+
+```bash
+# Create pack directory if it doesn't exist
+mkdir -p ~/.vim/pack/plugins/start
+
+# Clone the plugin
+cd ~/.vim/pack/plugins/start
+git clone https://github.com/CodeAwareness/kawa.vim.git
+```
+
+2. Add configuration to your `~/.vimrc`:
+
+```vim
+" Code Awareness configuration
+lua << EOF
+require('code-awareness').setup({
+  debug = false,
+})
+EOF
+```
+
+#### vim-plug (Vim)
+
+```vim
+Plug 'CodeAwareness/kawa.vim'
+
+" In your .vimrc:
+lua << EOF
+require('code-awareness').setup()
+EOF
+```
+
+#### Pathogen
+
+```bash
+cd ~/.vim/bundle
+git clone https://github.com/CodeAwareness/kawa.vim.git
+```
+
+Then add to your `~/.vimrc`:
+
+```vim
+lua << EOF
+require('code-awareness').setup()
+EOF
+```
+
+#### Vundle
+
+Add to your `~/.vimrc`:
+
+```vim
+Plugin 'CodeAwareness/kawa.vim'
+```
+
+Then run `:PluginInstall` and add configuration:
+
+```vim
+lua << EOF
+require('code-awareness').setup()
+EOF
+```
+
+### Verify Installation
+
+After installation, verify the plugin is working:
+
+1. **Check if plugin loaded**:
+   ```vim
+   :echo exists('g:loaded_code_awareness')
+   " Should output: 1
+   ```
+
+2. **Check Python3 support** (Vim only):
+   ```vim
+   :version
+   " Look for +python3 in the output
+   ```
+
+3. **Test the command**:
+   ```vim
+   :CodeAwareness status
+   ```
+
 ## Quick Start
 
 1. Install the Kawa Code desktop app and login
-2. Install this plugin using your package manager
-3. Open Neovim in a Git repository
+2. Install this plugin using your package manager (see Installation above)
+3. Open Vim/Neovim in a Git repository
 4. Plugin will automatically connect to Kawa Code
 5. Highlights will appear on lines you or your teammates are working on
 6. Kawa Code will display the contributors for that file, as well as other info
+
+**Note for Vim users**: Make sure you have Python3 support enabled. You can check with `:version` and look for `+python3`. If you see `-python3`, you'll need to recompile Vim with Python3 support or use a Vim distribution that includes it (like `vim-nox` on Debian/Ubuntu).
 
 ## Commands
 
@@ -74,6 +182,10 @@ EOF
 | `:CodeAwareness reconnect` | Reconnect to Kawa Code app |
 
 ## Configuration
+
+### Neovim Configuration
+
+Add to your `init.lua` or `init.vim`:
 
 ```lua
 require('code-awareness').setup({
@@ -101,6 +213,35 @@ require('code-awareness').setup({
   max_poll_attempts = 5,
 })
 ```
+
+### Vim Configuration
+
+Add to your `~/.vimrc`:
+
+```vim
+" Code Awareness configuration
+lua << EOF
+require('code-awareness').setup({
+  debug = false,
+  highlight = {
+    enabled = true,
+    intensity = 0.3,
+    full_width = true,
+    colors = {
+      light = '#00b1a420',
+      dark = '#03445f',
+    },
+  },
+  update_delay = 500,
+  send_on_save = true,
+  send_on_buffer_enter = true,
+  connection_timeout = 5000,
+  max_poll_attempts = 5,
+})
+EOF
+```
+
+**Note**: Vim 8.2+ supports Lua, so you can use the same configuration format as Neovim.
 
 ## Documentation
 

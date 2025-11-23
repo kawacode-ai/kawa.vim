@@ -94,6 +94,14 @@ function M.enable()
 
       -- Initialize peer event handlers
       require("code-awareness.peer").setup()
+
+      -- Immediately send active path for current buffer if it's a normal file
+      local active = require("code-awareness.active")
+      local bufnr = vim.api.nvim_get_current_buf()
+      if util.is_normal_buffer(bufnr) then
+        util.log.info("Sending initial active path for current buffer")
+        active.send_update(bufnr)
+      end
     end)
   end)
 end
