@@ -1,5 +1,5 @@
-" code-awareness.vim - Code Awareness plugin entry point
-" Maintainer: Code Awareness
+" code-awareness.vim - Kawa Code plugin entry point
+" Maintainer: Kawa Code
 " License: MIT
 
 if exists('g:loaded_code_awareness')

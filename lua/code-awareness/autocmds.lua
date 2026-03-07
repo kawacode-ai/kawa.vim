@@ -1,4 +1,4 @@
--- Autocommands for Code Awareness
+-- Autocommands for Kawa Code
 local M = {}
 
 local augroup_id = nil

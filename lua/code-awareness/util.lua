@@ -1,4 +1,4 @@
--- Utility functions for Code Awareness
+-- Utility functions for Kawa Code
 local M = {}
 
 -- Log buffer (circular buffer of last 100 messages)

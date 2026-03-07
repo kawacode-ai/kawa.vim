@@ -1,4 +1,4 @@
--- IPC manager for Code Awareness
+-- IPC manager for Kawa Code
 local M = {}
 
 -- IPC state
@@ -10,7 +10,18 @@ local state = {
   parser = nil,
   poll_attempts = 0,
   poll_timer = nil,
+  fs_watcher = nil, -- fs_event handle (macOS/Linux only)
 }
+
+local is_windows = vim.fn.has("win32") == 1
+
+--- Stop any active filesystem watcher
+local function stop_watcher()
+  if state.fs_watcher then
+    state.fs_watcher:stop()
+    state.fs_watcher = nil
+  end
+end
 
 --- Connect to Kawa Code app
 ---@param callback function Callback(err)
@@ -40,52 +51,69 @@ function M.connect(callback)
     state.client_guid = client_guid
     util.log.info("Got client GUID: " .. client_guid)
 
-    -- Step 2: Poll for client socket
+    -- Step 2: Wait for client socket — fs_event on macOS/Linux, polling on Windows
     state.poll_attempts = 0
-    M.poll_for_client_socket(callback)
+    if is_windows then
+      M.poll_for_client_socket(callback)
+    else
+      watch_for_client_socket(callback)
+    end
   end)
 end
 
---- Poll for client socket with exponential backoff
+--- Watch for client socket using fs_event (macOS/Linux)
+---@param callback function Callback(err)
+local function watch_for_client_socket(callback)
+  local util = require("code-awareness.util")
+  local config = require("code-awareness.config")
+  local socket_dir = config.get("socket_dir")
+  local target = "caw." .. state.client_guid
+
+  local watcher = vim.loop.new_fs_event()
+  state.fs_watcher = watcher
+
+  watcher:start(socket_dir, {}, function(err, filename, _events)
+    if err then
+      util.log.error("fs_event error waiting for client socket: " .. err)
+      return
+    end
+    if filename == target then
+      util.log.info("Client socket appeared: " .. filename)
+      stop_watcher()
+      vim.schedule(function()
+        M.connect_to_client_socket(util.get_socket_path(state.client_guid), callback)
+      end)
+    end
+  end)
+
+  util.log.info("Watching for client socket: " .. target)
+end
+
+--- Poll for client socket with exponential backoff (Windows only, no attempt limit)
 ---@param callback function Callback(err)
 function M.poll_for_client_socket(callback)
   local util = require("code-awareness.util")
   local socket = require("code-awareness.ipc.socket")
-  local config = require("code-awareness.config")
 
-  local max_attempts = config.get("max_poll_attempts") or 5
   local client_socket_path = util.get_socket_path(state.client_guid)
 
   state.poll_attempts = state.poll_attempts + 1
 
   util.log.debug(
-    string.format(
-      "Polling for client socket (attempt %d/%d): %s",
-      state.poll_attempts,
-      max_attempts,
-      client_socket_path
-    )
+    string.format("Polling for client socket (attempt %d): %s", state.poll_attempts, client_socket_path)
   )
 
-  -- Check if socket exists
   if socket.exists(client_socket_path) then
     util.log.info("Client socket found, connecting...")
     M.connect_to_client_socket(client_socket_path, callback)
     return
   end
 
-  -- Check if we've exceeded max attempts
-  if state.poll_attempts >= max_attempts then
-    callback("Client socket not found after " .. max_attempts .. " attempts")
-    return
-  end
-
-  -- Calculate delay with exponential backoff: 500ms, 1s, 2s, 4s, 8s
-  local delay_ms = 500 * math.pow(2, state.poll_attempts - 1)
+  -- Exponential backoff capped at 8s: 500ms, 1s, 2s, 4s, 8s, 8s, ...
+  local delay_ms = math.min(500 * math.pow(2, state.poll_attempts - 1), 8000)
 
   util.log.debug(string.format("Socket not found, retrying in %dms", delay_ms))
 
-  -- Schedule next poll attempt
   state.poll_timer = vim.defer_fn(function()
     M.poll_for_client_socket(callback)
   end, delay_ms)
@@ -171,6 +199,41 @@ function M.setup_read_loop()
   end)
 end
 
+--- Watch for the catalog socket to reappear, then reconnect (macOS/Linux)
+local function watch_for_catalog()
+  local util = require("code-awareness.util")
+  local config = require("code-awareness.config")
+  local socket_dir = config.get("socket_dir")
+
+  -- Ensure the directory exists so the watcher can be set up
+  vim.loop.fs_mkdir(socket_dir, 493, function() end) -- 493 = 0755
+
+  local watcher = vim.loop.new_fs_event()
+  state.fs_watcher = watcher
+
+  watcher:start(socket_dir, {}, function(err, filename, _events)
+    if err then
+      util.log.error("fs_event error watching for catalog: " .. err)
+      return
+    end
+    if filename == "caw.catalog" then
+      util.log.info("Catalog socket appeared, reconnecting...")
+      stop_watcher()
+      vim.schedule(function()
+        M.connect(function(conn_err)
+          if conn_err then
+            util.log.error("Reconnect failed: " .. conn_err)
+          else
+            util.log.info("Reconnected to Kawa Code")
+          end
+        end)
+      end)
+    end
+  end)
+
+  util.log.info("Watching for Kawa Code to start (catalog socket in " .. socket_dir .. ")")
+end
+
 --- Handle disconnection
 function M.on_disconnect()
   local util = require("code-awareness.util")
@@ -181,7 +244,11 @@ function M.on_disconnect()
 
   util.log.warn("IPC disconnected")
 
+  stop_watcher()
   state.connected = false
+  state.client_guid = nil
+  state.temp_guid = nil
+  state.parser = nil
 
   if state.socket then
     local socket = require("code-awareness.ipc.socket")
@@ -189,14 +256,28 @@ function M.on_disconnect()
     state.socket = nil
   end
 
-  state.parser = nil
-
-  -- TODO: Implement auto-reconnect logic if needed
+  -- Auto-reconnect: watch for Kawa Code to restart (macOS/Linux) or poll (Windows)
+  if is_windows then
+    state.poll_attempts = 0
+    vim.defer_fn(function()
+      M.connect(function(err)
+        if err then
+          util.log.error("Reconnect failed: " .. err)
+        else
+          util.log.info("Reconnected to Kawa Code")
+        end
+      end)
+    end, 2000)
+  else
+    watch_for_catalog()
+  end
 end
 
 --- Disconnect from Kawa Code app
 function M.disconnect()
   local util = require("code-awareness.util")
+
+  stop_watcher()
 
   if state.poll_timer then
     vim.fn.timer_stop(state.poll_timer)

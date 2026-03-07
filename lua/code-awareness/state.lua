@@ -1,4 +1,4 @@
--- State management for Code Awareness
+-- State management for Kawa Code
 local M = {}
 
 -- Global state

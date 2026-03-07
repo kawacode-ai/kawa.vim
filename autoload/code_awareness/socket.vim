@@ -1,4 +1,4 @@
-" code_awareness/socket.vim - Socket operations for Code Awareness
+" code_awareness/socket.vim - Socket operations for Kawa Code
 " Provides socket operations using Python3 for Vim 8.2+
 
 " Guard against multiple loads
@@ -179,4 +179,5 @@ function! code_awareness#socket#close() abort
   python3 ca_socket.close()
   unlet! s:read_callback
 endfunction
+
 

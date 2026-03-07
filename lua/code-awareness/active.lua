@@ -1,4 +1,4 @@
--- Active path tracking for Code Awareness
+-- Active path tracking for Kawa Code
 local M = {}
 
 -- Debounce timer

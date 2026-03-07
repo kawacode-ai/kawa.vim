@@ -16,12 +16,24 @@ let s:state = {
       \ 'temp_guid': '',
       \ }
 
+" Get the default socket directory with macOS sandbox awareness
+function! s:GetDefaultSocketDir() abort
+  if has('mac')
+    let l:container_dir = expand('~/Library/Containers/com.codeawareness.muninn/Data/Library/Application Support/Kawa Code/sockets')
+    if isdirectory(l:container_dir)
+      return l:container_dir
+    endif
+    return expand('~/Library/Application Support/Kawa Code/sockets')
+  endif
+  return expand('~/.kawa-code/sockets')
+endfunction
+
 " Configuration (merged with user config)
 let s:config = {
       \ 'enabled': v:true,
       \ 'debug': v:false,
       \ 'catalog_name': 'catalog',
-      \ 'socket_dir': expand('~/.kawa-code/sockets'),
+      \ 'socket_dir': s:GetDefaultSocketDir(),
       \ 'connection_timeout': 5000,
       \ 'max_poll_attempts': 10,
       \ 'highlight': {
@@ -78,7 +90,7 @@ function! code_awareness#vim_impl#setup(user_config) abort
   call extend(s:config, a:user_config, 'force')
   let s:state.initialized = v:true
 
-  call s:Log('INFO', 'Code Awareness initialized (VimScript mode)')
+  call s:Log('INFO', 'Kawa Code initialized (VimScript mode)')
 
   " Auto-enable if configured
   if s:config.enabled
@@ -95,7 +107,7 @@ function! code_awareness#vim_impl#enable() abort
     return
   endif
 
-  call s:Log('INFO', 'Enabling Code Awareness')
+  call s:Log('INFO', 'Enabling Kawa Code')
 
   " Initialize IPC connection
   call s:Connect(function('s:OnConnected'))
@@ -127,7 +139,7 @@ function! code_awareness#vim_impl#disable() abort
     return
   endif
 
-  call s:Log('INFO', 'Disabling Code Awareness')
+  call s:Log('INFO', 'Disabling Kawa Code')
 
   " Clear highlights
   call s:ClearAllHighlights()
@@ -350,7 +362,7 @@ function! code_awareness#vim_impl#execute_command(...) abort
 endfunction
 
 function! s:ShowStatus() abort
-  echo 'Code Awareness Status:'
+  echo 'Kawa Code Status:'
   echo '  Mode: VimScript'
   echo '  Initialized: ' . (s:state.initialized ? 'yes' : 'no')
   echo '  Enabled: ' . (s:state.enabled ? 'yes' : 'no')

@@ -1,4 +1,4 @@
--- Catalog registration for Code Awareness
+-- Catalog registration for Kawa Code
 local M = {}
 
 --- Register client with catalog to get client GUID

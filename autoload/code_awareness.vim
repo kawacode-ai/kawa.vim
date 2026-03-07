@@ -1,5 +1,5 @@
-" code_awareness.vim - VimScript compatibility layer for Code Awareness
-" Helper functions for Code Awareness
+" code_awareness.vim - VimScript compatibility layer for Kawa Code
+" Helper functions for Kawa Code
 
 " Guard against multiple loads
 if exists('g:loaded_code_awareness_autoload')

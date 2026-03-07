@@ -1,7 +1,7 @@
--- User commands for Code Awareness
+-- User commands for Kawa Code
 local M = {}
 
---- Execute a Code Awareness command
+--- Execute a Kawa Code command
 ---@param command string Command name
 ---@vararg any Command arguments
 function M.execute(command, ...)
@@ -32,7 +32,7 @@ function M.status()
   local ipc = require("code-awareness.ipc")
 
   local lines = {
-    "Code Awareness Status",
+    "Kawa Code Status",
     "=====================",
     "",
     "Enabled: " .. tostring(ca.is_enabled()),
@@ -45,7 +45,7 @@ function M.status()
   end
 end
 
---- Toggle Code Awareness
+--- Toggle Kawa Code
 function M.toggle()
   local ca = require("code-awareness")
   ca.toggle()
@@ -106,7 +106,7 @@ function M.show_logs()
     return
   end
 
-  print("Code Awareness Logs")
+  print("Kawa Code Logs")
   print("===================")
   for _, log in ipairs(logs) do
     print(log)

@@ -1,9 +1,9 @@
-# Code Awareness for Vim/Neovim - Architecture Overview
+# Kawa Code for Vim/Neovim - Architecture Overview
 
 ## 1. Introduction
 
 ### Purpose
-Code Awareness for Vim/Neovim is a real-time collaboration extension that provides early warning of merge conflicts and instant code navigation for team members' changes. It highlights code intersections between your working copy and teammates' work before commits or pushes occur.
+Kawa Code for Vim/Neovim is a real-time collaboration extension that provides early warning of merge conflicts and instant code navigation for team members' changes. It highlights code intersections between your working copy and teammates' work before commits or pushes occur.
 
 ### Goals
 - **Real-time awareness**: Highlight lines being worked on by you or your team
@@ -24,7 +24,7 @@ The architecture mirrors kawa.emacs but adapts to Vim/Neovim's event model and a
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                    Vim/Neovim (Code Awareness Plugin)           │
+│                    Vim/Neovim (Kawa Code Plugin)           │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐           │
 │  │  Highlight   │  │     State    │  │   Commands   │           │
 │  │   Manager    │  │   Manager    │  │   & UI       │           │
@@ -747,7 +747,7 @@ end)
 - **Branch switching integration**: Sync with Git plugins
 
 ### Phase 3 Features
-- **LSP integration**: Code Awareness as LSP diagnostics
+- **LSP integration**: Kawa Code as LSP diagnostics
 - **Tree-sitter queries**: Better semantic understanding of changes
 - **Multi-cursor support**: Coordinate cursor positions with peers
 - **Session recording**: Replay peer's editing session
@@ -756,7 +756,7 @@ end)
 
 ## Conclusion
 
-This architecture provides a solid foundation for implementing Code Awareness in Vim/Neovim while maintaining feature parity with kawa.emacs. The design prioritizes:
+This architecture provides a solid foundation for implementing Kawa Code in Vim/Neovim while maintaining feature parity with kawa.emacs. The design prioritizes:
 
 1. **Performance**: Async I/O and efficient highlighting
 2. **Reliability**: Robust error handling and reconnection logic

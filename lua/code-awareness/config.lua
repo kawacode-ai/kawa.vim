@@ -1,4 +1,4 @@
--- Configuration management for Code Awareness
+-- Configuration management for Kawa Code
 local M = {}
 
 -- Current configuration

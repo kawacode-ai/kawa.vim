@@ -1,4 +1,4 @@
-# Code Awareness for Vim/Neovim
+# Kawa Code for Vim/Neovim
 
 Real-time collaboration extension that highlights code intersections between your working copy and teammates' work.
 
@@ -89,7 +89,7 @@ git clone https://github.com/CodeAwareness/kawa.vim.git
 2. Add configuration to your `~/.vimrc`:
 
 ```vim
-" Code Awareness configuration
+" Kawa Code configuration
 lua << EOF
 require('code-awareness').setup({
   debug = false,
@@ -219,7 +219,7 @@ require('code-awareness').setup({
 Add to your `~/.vimrc`:
 
 ```vim
-" Code Awareness configuration
+" Kawa Code configuration
 lua << EOF
 require('code-awareness').setup({
   debug = false,
@@ -257,4 +257,4 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 ## Related Projects
 
-- [kawa.emacs](https://github.com/CodeAwareness/kawa.emacs) - Code Awareness for Emacs
+- [kawa.emacs](https://github.com/CodeAwareness/kawa.emacs) - Kawa Code for Emacs

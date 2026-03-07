@@ -1,4 +1,4 @@
--- Peer selection handling for Code Awareness
+-- Peer selection handling for Kawa Code
 local M = {}
 
 local util = require("code-awareness.util")

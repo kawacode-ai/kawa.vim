@@ -1,4 +1,4 @@
--- Highlight management for Code Awareness
+-- Highlight management for Kawa Code
 local M = {}
 
 -- Namespace for extmarks

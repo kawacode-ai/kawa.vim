@@ -1,4 +1,4 @@
--- Socket utilities for Code Awareness IPC
+-- Socket utilities for Kawa Code IPC
 local M = {}
 
 --- Create a new pipe (Unix socket or Windows named pipe)

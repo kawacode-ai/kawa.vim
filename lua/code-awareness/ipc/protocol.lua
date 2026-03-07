@@ -1,4 +1,4 @@
--- Message protocol for Code Awareness IPC
+-- Message protocol for Kawa Code IPC
 local M = {}
 
 -- Message delimiter (form-feed character)

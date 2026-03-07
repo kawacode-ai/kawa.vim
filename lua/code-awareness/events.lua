@@ -1,4 +1,4 @@
--- Event system for Code Awareness
+-- Event system for Kawa Code
 local M = {}
 
 -- Event handlers registry

@@ -1,4 +1,4 @@
--- Main module for Code Awareness
+-- Main module for Kawa Code
 local M = {}
 
 -- Module state
@@ -14,7 +14,18 @@ local default_config = {
 
   -- IPC settings
   catalog_name = "catalog",
-  socket_dir = vim.fn.expand("~/.kawa-code/sockets"),
+  socket_dir = (function()
+    if vim.fn.has("mac") == 1 then
+      -- App Sandbox container (App Store builds)
+      local container_dir = vim.fn.expand("~/Library/Containers/com.codeawareness.muninn/Data/Library/Application Support/Kawa Code/sockets")
+      if vim.fn.isdirectory(container_dir) == 1 then
+        return container_dir
+      end
+      -- Non-sandboxed (development builds)
+      return vim.fn.expand("~/Library/Application Support/Kawa Code/sockets")
+    end
+    return vim.fn.expand("~/.kawa-code/sockets")
+  end)(),
   connection_timeout = 5000,
   max_poll_attempts = 10,
 
@@ -63,7 +74,7 @@ function M.setup(user_config)
   end
 end
 
---- Enable Code Awareness
+--- Enable Kawa Code
 function M.enable()
   if M._state.enabled then
     return
@@ -72,7 +83,7 @@ function M.enable()
   local config = require("code-awareness.config")
   local util = require("code-awareness.util")
 
-  util.log.info("Enabling Code Awareness")
+  util.log.info("Enabling Kawa Code")
 
   -- Initialize IPC connection
   local ipc = require("code-awareness.ipc")
@@ -106,14 +117,14 @@ function M.enable()
   end)
 end
 
---- Disable Code Awareness
+--- Disable Kawa Code
 function M.disable()
   if not M._state.enabled then
     return
   end
 
   local util = require("code-awareness.util")
-  util.log.info("Disabling Code Awareness")
+  util.log.info("Disabling Kawa Code")
 
   -- Clear all highlights
   require("code-awareness.highlight").clear_all()
@@ -128,7 +139,7 @@ function M.disable()
   M._state.enabled = false
 end
 
---- Toggle Code Awareness on/off
+--- Toggle Kawa Code on/off
 function M.toggle()
   if M._state.enabled then
     M.disable()
@@ -137,7 +148,7 @@ function M.toggle()
   end
 end
 
---- Check if Code Awareness is enabled
+--- Check if Kawa Code is enabled
 ---@return boolean
 function M.is_enabled()
   return M._state.enabled
